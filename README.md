@@ -65,13 +65,13 @@ A varredura é recursiva, então subpastas também entram.
 
 ## Stack
 
-|          |                                                                  |
-| -------- | ---------------------------------------------------------------- |
-| UI       | React 19 + TypeScript + Vite                                     |
-| Estilo   | Tailwind CSS v4 (plugin do Vite) + CSS inline para os controles  |
-| Áudio   | Web Audio API (`AudioContext`, `GainNode`, `AnalyserNode`) |
-| Arquivos | File System Access API +`idb-keyval` para persistir o handle   |
-| Metadata | `music-metadata`                                               |
+| | |
+|---|---|
+| UI | React 19 + TypeScript + Vite |
+| Estilo | Tailwind CSS v4 (plugin do Vite) + CSS inline para os controles |
+| Áudio | Web Audio API (`AudioContext`, `GainNode`, `AnalyserNode`) |
+| Arquivos | File System Access API + `idb-keyval` para persistir o handle |
+| Metadata | `music-metadata` |
 
 ## Estrutura
 

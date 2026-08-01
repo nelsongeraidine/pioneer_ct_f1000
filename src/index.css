@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Fundo escuro fora do painel: o deck é o único elemento em cena */
+body {
+  margin: 0;
+  background: #1a1a1a;
+}
+
+/* Letreiro do nome da faixa (TrackMarquee): da esquerda para a direita,
+   por isso vai de -50% (conteúdo duplicado deslocado) até 0. */
+@keyframes track-marquee {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0%);
+  }
+}

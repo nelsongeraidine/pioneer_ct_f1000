@@ -1,0 +1,269 @@
+import type { Track } from '../types/track.types'
+import { FolderPicker } from './FolderPicker'
+import { TapeCompartment } from './TapeCompartment'
+import { TransportButtons } from './TransportButtons'
+import { ToggleSwitch } from './ToggleSwitch'
+import { ThreeWaySwitch } from './ThreeWaySwitch'
+import { Knob } from './Knob'
+import { VuMeter } from './VuMeter'
+import { IndicatorLight } from './IndicatorLight'
+import { TrackDisplay } from './TrackDisplay'
+import { TrackMarquee } from './TrackMarquee'
+
+// Jaque de áudio 1/4" (PHONES/MIC): anel cromado externo com o furo
+// escuro no centro, no tamanho generoso do painel real. Sem arquivo
+// próprio por ser usado apenas aqui (regra 4 do CLAUDE.md).
+function Jack({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-0.5 text-[8px] text-gray-700">
+      <span className="block h-8 w-8 rounded-full bg-gradient-to-br from-gray-50 via-gray-300 to-gray-500 p-[3px] shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+        <span className="block h-full w-full rounded-full bg-gradient-to-br from-[#050505] to-[#2b2b2b] shadow-[inset_0_2px_4px_rgba(0,0,0,0.95)]" />
+      </span>
+      <span className="tracking-wide">{label}</span>
+    </div>
+  )
+}
+
+interface DeckProps {
+  folderName: string | null
+  folderError: string | null
+  onPickFolder: () => void
+  tracks: Track[]
+  onSelectTrack: (index: number) => void
+  trackLabel: string
+  currentTrackPath: string | null
+  isPlaying: boolean
+  levelLeft: number
+  levelRight: number
+  isPeaking: boolean
+  isPoweredOn: boolean
+  onTogglePower: (on: boolean) => void
+  isPaused: boolean
+  onTogglePause: (paused: boolean) => void
+  onRew: () => void
+  onFf: () => void
+  onSeek: (deltaSeconds: number) => void
+  onStop: () => void
+  onPlay: () => void
+  onReset: () => void
+  currentTime: number
+  duration: number
+  volume: number
+  onVolumeChange: (value: number) => void
+}
+
+// Painel principal: layout fiel às duas metades do Pioneer CT-F1000 (PRD,
+// referência visual). Escala via aspect-ratio + largura relativa à
+// viewport para não ficar pequeno em telas desktop (sem responsividade
+// mobile, conforme PRD).
+export function Deck({
+  folderName,
+  folderError,
+  onPickFolder,
+  tracks,
+  onSelectTrack,
+  trackLabel,
+  currentTrackPath,
+  isPlaying,
+  levelLeft,
+  levelRight,
+  isPeaking,
+  isPoweredOn,
+  onTogglePower,
+  isPaused,
+  onTogglePause,
+  onRew,
+  onFf,
+  onSeek,
+  onStop,
+  onPlay,
+  onReset,
+  currentTime,
+  duration,
+  volume,
+  onVolumeChange,
+}: DeckProps) {
+  const controlsDisabled = !isPoweredOn
+
+  return (
+    <div
+      className="mx-auto drop-shadow-[0_25px_35px_rgba(0,0,0,0.7)]"
+      style={{ width: 'min(1500px, 94vw)' }}
+    >
+      {/* TAMPA SUPERIOR — superfície de cima do gabinete vista em fuga,
+          terminando no chanfro claro que marca a aresta frontal */}
+      <div
+        className="relative h-9 rounded-t-[5px] border border-b-0 border-gray-600"
+        style={{
+          backgroundImage: [
+            'repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, rgba(0,0,0,0.04) 1px, rgba(0,0,0,0.04) 2px)',
+            'linear-gradient(to bottom, #71767c 0%, #878d94 40%, #a2a8af 78%, #c4cad0 100%)',
+          ].join(','),
+        }}
+      >
+        <span className="absolute inset-x-0 bottom-0 block h-[3px] bg-gradient-to-b from-white/95 via-gray-100 to-gray-400" />
+      </div>
+
+      {/* PAINEL FRONTAL — alumínio escovado (estrias horizontais finas)
+          com brilho diagonal de luz ambiente */}
+      <div
+        className="flex flex-col gap-3 rounded-b-[5px] border border-t-0 border-gray-600 p-5"
+        style={{
+          aspectRatio: '2.55 / 1',
+          backgroundImage: [
+            'linear-gradient(105deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 38%)',
+            'repeating-linear-gradient(0deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, rgba(0,0,0,0.032) 1px, rgba(0,0,0,0.032) 2px)',
+            'linear-gradient(to bottom, #d7dadf 0%, #c3c7cc 42%, #b7bbc0 62%, #ced2d7 100%)',
+          ].join(','),
+        }}
+      >
+      <div className="flex flex-1 gap-5">
+        {/* METADE ESQUERDA — coluna estreita na borda (PITCH em cima,
+            POWER na base) + gaveta de fita no topo e transporte largo
+            embaixo, como na foto real do deck */}
+        <div className="flex flex-[0.92] gap-3">
+          <div className="flex flex-col justify-between py-1">
+            <Knob label="PITCH" size={40} />
+            <ToggleSwitch label="POWER" checked={isPoweredOn} onChange={onTogglePower} size="lg" />
+          </div>
+
+          {/* sem espaçador entre transporte e seletor de pasta: a gaveta
+              cresce (flex-1) e empurra o conjunto tampa+teclas para baixo,
+              sobrando altura para carretéis maiores */}
+          <div className="flex flex-1 flex-col gap-3">
+            <div className="flex-1">
+              <TapeCompartment isPlaying={isPlaying} />
+            </div>
+
+            <TransportButtons
+              disabled={controlsDisabled}
+              onPrevTrack={onRew}
+              onNextTrack={onFf}
+              onSeek={onSeek}
+              onStop={onStop}
+              onPlay={onPlay}
+            />
+
+            <FolderPicker
+              folderName={folderName}
+              trackCount={tracks.length}
+              error={folderError}
+              onPick={onPickFolder}
+              disabled={controlsDisabled}
+            />
+          </div>
+        </div>
+
+        {/* METADE DIREITA — VUs no topo com as luzes na coluna central,
+            três knobs grandes com escala (MEMORY à esquerda, jaques MIC à
+            direita), fileira de switches embaixo */}
+        <div className="flex flex-1 flex-col gap-3">
+          <div className="flex h-40 items-stretch justify-center gap-2">
+            <VuMeter level={levelLeft} />
+            <div className="flex flex-col justify-center gap-2">
+              <IndicatorLight label="PEAK +5dB" color="red" lit={isPeaking} />
+              <IndicatorLight label="REC" color="red" lit={false} />
+              <IndicatorLight label="ON TOP" color="green" lit={isPoweredOn} />
+              <IndicatorLight label="CrO2" color="green" lit={false} />
+            </div>
+            <VuMeter level={levelRight} />
+          </div>
+
+          {/* espaçadores acima e abaixo deixam o conjunto de knobs flutuar
+              no meio da metade direita, afastado dos VUs, como na foto */}
+          <div className="flex-1" />
+
+          <div className="flex items-center gap-4">
+            <TrackDisplay
+              currentTime={currentTime}
+              duration={duration}
+              onReset={onReset}
+              disabled={controlsDisabled}
+            />
+            <div className="flex flex-1 justify-center gap-8">
+              <Knob label="ENHANCER" size={92} scale />
+              <Knob label="BALANCE" size={92} scale />
+              <Knob label="VOLUME" size={92} scale value={volume} onChange={onVolumeChange} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Jack label="MIC L" />
+              <Jack label="MIC R" />
+            </div>
+          </div>
+
+          <div className="flex-1" />
+
+          <div className="flex items-end justify-between gap-1.5">
+            <ToggleSwitch
+              label="PAUSE"
+              size="lg"
+              checked={isPaused}
+              onChange={onTogglePause}
+            />
+            <ToggleSwitch label="LOOP" size="lg" />
+            <ToggleSwitch label="RAND" size="lg" />
+            <ThreeWaySwitch label="MENU" positions={['MAIN', 'OFF', 'PREF']} />
+            <ThreeWaySwitch label="TAPE" positions={['Fe-Cr', 'STD', 'CrO2']} />
+            <ThreeWaySwitch label="BIAS" positions={['70', '120', '70']} />
+            <Knob label="EQ" size={38} />
+            <Knob label="FLANGER" size={38} />
+            <Knob label="CHORUS" size={38} />
+            <ToggleSwitch label="MONITOR" size="lg" />
+            <Jack label="PHONES" />
+          </div>
+        </div>
+      </div>
+
+      {tracks.length > 0 && (
+        <ul className="flex max-h-16 flex-wrap items-start gap-1.5 overflow-y-auto">
+          {tracks.map((track, index) => (
+            <li key={track.path}>
+              <button
+                type="button"
+                disabled={controlsDisabled}
+                onClick={() => onSelectTrack(index)}
+                className={`max-w-[260px] truncate rounded-[2px] border px-1.5 py-0.5 text-[10px] disabled:opacity-40 ${
+                  currentTrackPath === track.path
+                    ? 'border-gray-600 bg-gray-700 text-gray-100'
+                    : 'border-gray-500 bg-gray-200/70 text-gray-800 hover:bg-gray-100'
+                }`}
+              >
+                {track.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="relative flex items-center justify-between border-t border-gray-500 pt-2 text-[10px] text-gray-700">
+        <TrackMarquee label={trackLabel} />
+
+        {/* assinatura do autor, gravada no alumínio como uma marca de
+            fabricante: relevo feito com dupla sombra clara/escura */}
+        <span
+          className="absolute left-1/2 -translate-x-1/2 font-serif text-[15px] italic tracking-wide text-gray-600"
+          style={{ textShadow: '0 1px 0 rgba(255,255,255,0.9), 0 -1px 0 rgba(0,0,0,0.28)' }}
+        >
+          by Nelson Geraidine
+        </span>
+
+        <div className="flex items-center gap-2.5">
+          {/* logo Dolby: dois "D" espelhados dentro de uma caixa */}
+          <span className="flex items-center gap-px rounded-[1px] border border-gray-600 px-1 py-px text-[9px] leading-none font-bold text-gray-700">
+            <span className="inline-block scale-x-[-1]">D</span>
+            <span>D</span>
+          </span>
+          <span className="text-[7px] tracking-[0.1em] text-gray-600">DOLBY SYSTEM</span>
+          <span className="text-[13px] font-bold tracking-[0.12em] text-gray-800">◈ PIONEER</span>
+          <span className="text-[7px] tracking-[0.18em] text-gray-600">
+            STEREO CASSETTE TAPE DECK
+          </span>
+          <span className="ml-1 text-[15px] font-semibold tracking-[0.05em] text-gray-800">
+            CT-F1000
+          </span>
+        </div>
+      </div>
+      </div>
+    </div>
+  )
+}
