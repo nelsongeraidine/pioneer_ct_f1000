@@ -1,4 +1,5 @@
-// Representa uma faixa encontrada na pasta selecionada pelo usuário.
+// Representa uma faixa escolhida pelo usuário, seja pela varredura de uma
+// pasta, seja por seleção avulsa de arquivos.
 // A metadata (título/artista) é preenchida depois, na Etapa 3.
 export interface Track {
   name: string
@@ -6,5 +7,8 @@ export interface Track {
   // Usado como chave única, já que a varredura é recursiva e nomes podem
   // se repetir em subpastas diferentes.
   path: string
-  fileHandle: FileSystemFileHandle
+  // Abstrai a origem do arquivo: handle da File System Access API no
+  // desktop, ou o próprio File do <input type="file"> onde essa API não
+  // existe (todos os navegadores de celular).
+  getFile: () => Promise<File>
 }

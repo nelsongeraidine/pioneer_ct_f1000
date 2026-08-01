@@ -17,7 +17,7 @@ async function scanFolder(dirHandle: FileSystemDirectoryHandle, parentPath = '')
   for await (const entry of dirHandle.values()) {
     const path = parentPath ? `${parentPath}/${entry.name}` : entry.name
     if (entry.kind === 'file' && isSupportedAudioFile(entry.name)) {
-      tracks.push({ name: entry.name, path, fileHandle: entry })
+      tracks.push({ name: entry.name, path, getFile: () => entry.getFile() })
     } else if (entry.kind === 'directory') {
       tracks.push(...(await scanFolder(entry, path)))
     }
@@ -96,7 +96,7 @@ export function useFolderHandle() {
       const pickedTracks: Track[] = fileHandles.map((fileHandle) => ({
         name: fileHandle.name,
         path: fileHandle.name,
-        fileHandle,
+        getFile: () => fileHandle.getFile(),
       }))
       setSourceName('Seleção avulsa')
       setTracks(pickedTracks)
@@ -108,5 +108,26 @@ export function useFolderHandle() {
     }
   }, [isSupported])
 
-  return { sourceName, tracks, error, isSupported, pickFolder, pickFiles }
+  // Caminho para onde a File System Access API não existe — o caso de todos
+  // os navegadores de celular. O <input type="file"> entrega objetos File
+  // prontos, sem handle e portanto sem persistência entre sessões.
+  const loadFiles = useCallback((fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return
+    const pickedTracks: Track[] = Array.from(fileList)
+      .filter((file) => isSupportedAudioFile(file.name))
+      .map((file) => ({
+        name: file.name,
+        path: file.name,
+        getFile: () => Promise.resolve(file),
+      }))
+    if (pickedTracks.length === 0) {
+      setError('Nenhum arquivo de áudio suportado na seleção.')
+      return
+    }
+    setSourceName('Seleção avulsa')
+    setTracks(pickedTracks)
+    setError(null)
+  }, [])
+
+  return { sourceName, tracks, error, isSupported, pickFolder, pickFiles, loadFiles }
 }

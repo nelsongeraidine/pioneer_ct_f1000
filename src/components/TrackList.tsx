@@ -36,11 +36,12 @@ export function TrackList({
   }, [tracks, query])
 
   return (
-    // self-stretch iguala a altura à do deck. O teto de 16 linhas no ul é o
-    // que impede a coluna de crescer com as 222 faixas e fazer a página
-    // inteira rolar, em vez de rolar só a lista.
+    // No desktop, self-stretch iguala a altura à do deck. O teto de 16 linhas
+    // no ul é o que impede a coluna de crescer com as 222 faixas e fazer a
+    // página inteira rolar, em vez de rolar só a lista. No celular a lista
+    // ocupa a largura toda, abaixo do painel.
     <aside
-      className="flex w-[300px] shrink-0 flex-col self-stretch rounded-[5px] border border-gray-600 p-2.5 drop-shadow-[0_25px_35px_rgba(0,0,0,0.7)]"
+      className="flex w-full flex-col rounded-[5px] border border-gray-600 p-2.5 drop-shadow-[0_25px_35px_rgba(0,0,0,0.7)] md:w-[300px] md:shrink-0 md:self-stretch"
       style={{
         backgroundImage: [
           'linear-gradient(105deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 38%)',

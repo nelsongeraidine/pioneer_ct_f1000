@@ -1,6 +1,6 @@
 # PRD: Player de áudio estilo Pioneer CT-F1000
 
-Data de Atualização: 01-08-2026_Versão 1.16
+Data de Atualização: 01-08-2026_Versão 1.17
 
 ## Visão geral
 
@@ -136,6 +136,29 @@ Comum às duas origens:
 - A saída é renormalizada pelo total de sinais somados, senão ligar os
   efeitos aumentaria o volume e estouraria o pico
 
+### Interface no celular
+
+O painel inteiro não cabe numa tela estreita sem virar ilegível, então
+abaixo do breakpoint `md` o app mostra um recorte, decidido pelo usuário:
+
+- Gaveta de fita com os carretéis, PITCH, POWER, teclas de transporte e os
+  botões de seleção de faixas
+- Os três knobs grandes (ENHANCER, BALANCE, VOLUME), em tamanho reduzido
+  logo abaixo, porque três knobs com escala não cabem lado a lado em 390px
+- Letreiro da faixa, assinatura e a marca do aparelho no rodapé, empilhados
+- Lista de faixas em largura total, abaixo do painel
+
+Ficam de fora no celular: VU meters, luzes indicadoras, contador MEMORY,
+fileira de switches (PAUSE, LOOP, RAND, MENU, TAPE, BIAS), knobs pequenos do
+DSP e os jaques. Todos seguem disponíveis no desktop.
+
+**Carregamento de músicas:** a File System Access API não existe em nenhum
+navegador de celular (verificado: Chrome Android, Safari iOS, Samsung
+Internet, Firefox Android e Opera Mobile não suportam). Onde ela falta, o
+app usa `<input type="file">` com seleção múltipla — o que também faz o app
+funcionar no Firefox e no Safari do desktop, que antes só exibiam um aviso.
+Nesse caminho não há varredura de subpastas nem memória entre sessões.
+
 ### Controles decorativos
 
 MENU, TAPE, BIAS, MONITOR, MIC, PHONES: fazem parte do visual e respondem à interação (clique, arraste) como um controle físico responderia, sem necessidade de lógica de áudio real.
@@ -161,7 +184,7 @@ Luzes indicadoras: REC nunca acende (não há função de gravação), ON TOP re
   comuns tocados nativamente pelo elemento `<audio>` em navegadores
   Chromium, sem necessidade de decoder externo
 - Controles visuais (knobs, switches) em SVG ou CSS customizado, sem `<input type="range">` nativo
-- Sem necessidade de responsividade mobile
+- Layout responsivo por breakpoint único (`md`), sem versão separada do app
 
 ## Fora de escopo
 
@@ -170,7 +193,8 @@ Luzes indicadoras: REC nunca acende (não há função de gravação), ON TOP re
 - Equalizador gráfico funcional real
 - Gravação de áudio
 - Suporte a formatos além dos listados em Requisitos técnicos
-- Adaptação para mobile
+- Painel completo no celular: a tela pequena mostra um recorte, não o
+  aparelho inteiro (ver "Interface no celular")
 
 ## Critérios de sucesso
 

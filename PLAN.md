@@ -1,6 +1,6 @@
 # PLAN.md
 
-Data de Atualização: 01-08-2026_Versão 1.24
+Data de Atualização: 01-08-2026_Versão 1.25
 
 Plano de implementação do player MP3 estilo Pioneer CT-F1000. Referência de
 requisitos: @PRD.md. Referência de regras e arquitetura: @CLAUDE.md.
@@ -28,8 +28,8 @@ requisitos: @PRD.md. Referência de regras e arquitetura: @CLAUDE.md.
 6. **Interface do painel**: componentes visuais do deck (compartimento de
    fita, transporte, knobs, switches, luzes indicadoras), fiéis à referência
    visual do PRD. Painel deve escalar para ocupar boa parte da viewport em
-   telas desktop, sem ficar pequeno (permanece sem responsividade mobile,
-   conforme PRD). Avisar o usuário antes de iniciar esta etapa.
+   telas desktop, sem ficar pequeno (o suporte a celular veio depois, na
+   versão 1.25 deste plano, com um recorte do painel — ver PRD).
 7. **Indicador de faixa atual e barra de progresso**: TrackDisplay reaproveitando
    a área do MEMORY STOP/PLAY. ✅ Concluída (título/artista, barra de
    progresso e contador MMSS, todos ligados ao player real).
@@ -75,6 +75,7 @@ republica sozinho — não há etapa manual de deploy.
 
 ## Histórico de atualizações
 
+- 01-08-2026_Versão 1.25: Suporte a celular, mudança de escopo pedida pelo usuário (o PRD dizia "sem adaptação para mobile"). Duas frentes: (1) a File System Access API não existe em nenhum navegador de celular — verificado na tabela de compatibilidade —, então entrou uma queda para `<input type="file">`, e `Track.fileHandle` virou `Track.getFile()` para abstrair a origem; isso também destrava Firefox e Safari no desktop; (2) layout responsivo por breakpoint `md`, com o celular mostrando o recorte definido pelo usuário: fita, transporte, seleção e os três knobs grandes (reduzidos de 92px para 64px, já que três knobs com escala não cabem em 390px). Medido: sem rolagem horizontal em 390px, e desktop inalterado.
 - 01-08-2026_Versão 1.24: Deploy em produção na Vercel (https://pioneer-ct-f1000.vercel.app), importado a partir do repositório, com republicação automática a cada push na `main`. Conferido no ar: layout idêntico ao local e nenhum erro de console (os dois avisos de AudioContext são a política de autoplay do Chrome, já tratada pelo `resume()` no play).
 - 01-08-2026_Versão 1.23: CLAUDE.md e README sincronizados com o dia: grafo de áudio atualizado (eq, enhancer, panner, flanger, chorus e o mixGain de renormalização), PITCH documentado como `playbackRate` fora do grafo, duas origens de faixas, TrackList e SourcePicker na estrutura. Removida do README a menção de que não havia equalizador funcional, que deixou de ser verdade. Tudo aprovado pelo usuário e subido para o GitHub.
 - 01-08-2026_Versão 1.22: PITCH deixou de ser decorativo: varia `playbackRate` em ±6%, com `preservesPitch = false` para a afinação acompanhar a velocidade como na fita. Verificado no navegador que trocar o `src` zera o `playbackRate` (mas mantém o `preservesPitch`), então a taxa é reaplicada a cada faixa carregada — sem isso o PITCH se perderia ao trocar de música, com o knob ainda fora do centro.

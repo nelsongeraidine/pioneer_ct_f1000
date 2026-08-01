@@ -208,7 +208,7 @@ export function useAudioPlayer({ tracks }: UseAudioPlayerOptions) {
     const track = tracksRef.current[index]
     const audio = audioRef.current
     if (!track || !audio) return
-    const file = await track.fileHandle.getFile()
+    const file = await track.getFile()
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current)
     const url = URL.createObjectURL(file)
     objectUrlRef.current = url

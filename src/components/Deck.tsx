@@ -28,6 +28,8 @@ interface DeckProps {
   folderError: string | null
   onPickFolder: () => void
   onPickFiles: () => void
+  onLoadFiles: (files: FileList | null) => void
+  isFileSystemSupported: boolean
   trackCount: number
   trackLabel: string
   isPlaying: boolean
@@ -75,6 +77,8 @@ export function Deck({
   folderError,
   onPickFolder,
   onPickFiles,
+  onLoadFiles,
+  isFileSystemSupported,
   trackCount,
   trackLabel,
   isPlaying,
@@ -114,11 +118,20 @@ export function Deck({
 }: DeckProps) {
   const controlsDisabled = !isPoweredOn
 
+  // Os três knobs grandes aparecem na metade direita no desktop e sozinhos
+  // embaixo da fita no celular, onde o resto da metade direita não cabe. O
+  // tamanho é parâmetro porque com a escala cada knob ocupa 1.45x o
+  // diâmetro, e três de 92px não cabem na largura de um celular.
+  const bigKnobs = (size: number) => (
+    <>
+      <Knob label="ENHANCER" size={size} scale value={enhancer} onChange={onEnhancerChange} />
+      <Knob label="BALANCE" size={size} scale value={balance} onChange={onBalanceChange} />
+      <Knob label="VOLUME" size={size} scale value={volume} onChange={onVolumeChange} />
+    </>
+  )
+
   return (
-    <div
-      className="drop-shadow-[0_25px_35px_rgba(0,0,0,0.7)]"
-      style={{ width: 'var(--deck-width)' }}
-    >
+    <div className="w-full drop-shadow-[0_25px_35px_rgba(0,0,0,0.7)] md:w-[min(1180px,72vw)]">
       {/* TAMPA SUPERIOR — superfície de cima do gabinete vista em fuga,
           terminando no chanfro claro que marca a aresta frontal */}
       <div
@@ -136,9 +149,10 @@ export function Deck({
       {/* PAINEL FRONTAL — alumínio escovado (estrias horizontais finas)
           com brilho diagonal de luz ambiente */}
       <div
-        className="flex flex-col gap-3 rounded-b-[5px] border border-t-0 border-gray-600 p-5"
+        // A proporção do gabinete real só vale a partir do desktop: no
+        // celular a altura é a do conteúdo empilhado.
+        className="flex flex-col gap-3 rounded-b-[5px] border border-t-0 border-gray-600 p-3 md:aspect-[2.55/1] md:p-5"
         style={{
-          aspectRatio: '2.55 / 1',
           backgroundImage: [
             'linear-gradient(105deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 38%)',
             'repeating-linear-gradient(0deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, rgba(0,0,0,0.032) 1px, rgba(0,0,0,0.032) 2px)',
@@ -146,11 +160,12 @@ export function Deck({
           ].join(','),
         }}
       >
-      <div className="flex flex-1 gap-5">
+      <div className="flex flex-1 flex-col gap-5 md:flex-row">
         {/* METADE ESQUERDA — coluna estreita na borda (PITCH em cima,
             POWER na base) + gaveta de fita no topo e transporte largo
-            embaixo, como na foto real do deck */}
-        <div className="flex flex-[0.92] gap-3">
+            embaixo, como na foto real do deck. É a única metade que aparece
+            no celular. */}
+        <div className="flex gap-3 md:flex-[0.92]">
           <div className="flex flex-col justify-between py-1">
             <Knob label="PITCH" size={40} value={pitch} onChange={onPitchChange} />
             <ToggleSwitch label="POWER" checked={isPoweredOn} onChange={onTogglePower} size="lg" />
@@ -179,6 +194,8 @@ export function Deck({
               error={folderError}
               onPickFolder={onPickFolder}
               onPickFiles={onPickFiles}
+              onLoadFiles={onLoadFiles}
+              isFileSystemSupported={isFileSystemSupported}
               disabled={controlsDisabled}
             />
           </div>
@@ -186,8 +203,10 @@ export function Deck({
 
         {/* METADE DIREITA — VUs no topo com as luzes na coluna central,
             três knobs grandes com escala (MEMORY à esquerda, jaques MIC à
-            direita), fileira de switches embaixo */}
-        <div className="flex flex-1 flex-col gap-3">
+            direita), fileira de switches embaixo. Escondida no celular: a
+            pedido do usuário, a tela pequena mostra só a fita, o transporte
+            e os três knobs. */}
+        <div className="hidden flex-1 flex-col gap-3 md:flex">
           <div className="flex h-40 items-stretch justify-center gap-2">
             <VuMeter level={levelLeft} />
             <div className="flex flex-col justify-center gap-2">
@@ -210,17 +229,7 @@ export function Deck({
               onReset={onReset}
               disabled={controlsDisabled}
             />
-            <div className="flex flex-1 justify-center gap-8">
-              <Knob
-                label="ENHANCER"
-                size={92}
-                scale
-                value={enhancer}
-                onChange={onEnhancerChange}
-              />
-              <Knob label="BALANCE" size={92} scale value={balance} onChange={onBalanceChange} />
-              <Knob label="VOLUME" size={92} scale value={volume} onChange={onVolumeChange} />
-            </div>
+            <div className="flex flex-1 justify-center gap-8">{bigKnobs(92)}</div>
             <div className="flex flex-col gap-2">
               <Jack label="MIC L" />
               <Jack label="MIC R" />
@@ -250,13 +259,18 @@ export function Deck({
         </div>
       </div>
 
-      <div className="relative flex items-center justify-between border-t border-gray-500 pt-2 text-[10px] text-gray-700">
+      {/* Os três knobs no celular, abaixo da fita e do transporte */}
+      <div className="flex justify-center gap-2 pt-1 pb-2 md:hidden">{bigKnobs(64)}</div>
+
+      {/* No celular o rodapé empilha: não há largura para o letreiro, a
+          assinatura e os logos na mesma linha */}
+      <div className="relative flex flex-col items-center gap-1 border-t border-gray-500 pt-2 text-[10px] text-gray-700 md:flex-row md:justify-between md:gap-0">
         <TrackMarquee label={trackLabel} />
 
         {/* assinatura do autor, gravada no alumínio como uma marca de
             fabricante: relevo feito com dupla sombra clara/escura */}
         <span
-          className="absolute left-1/2 -translate-x-1/2 font-serif text-[15px] italic tracking-wide text-gray-600"
+          className="font-serif text-[15px] italic tracking-wide text-gray-600 md:absolute md:left-1/2 md:-translate-x-1/2"
           style={{ textShadow: '0 1px 0 rgba(255,255,255,0.9), 0 -1px 0 rgba(0,0,0,0.28)' }}
         >
           by Nelson Geraidine
@@ -264,13 +278,17 @@ export function Deck({
 
         <div className="flex items-center gap-2.5">
           {/* logo Dolby: dois "D" espelhados dentro de uma caixa */}
-          <span className="flex items-center gap-px rounded-[1px] border border-gray-600 px-1 py-px text-[9px] leading-none font-bold text-gray-700">
+          {/* miudezas do rodapé sobram só no desktop; no celular ficam a
+              marca e o modelo, que é o que identifica o aparelho */}
+          <span className="hidden items-center gap-px rounded-[1px] border border-gray-600 px-1 py-px text-[9px] leading-none font-bold text-gray-700 md:flex">
             <span className="inline-block scale-x-[-1]">D</span>
             <span>D</span>
           </span>
-          <span className="text-[7px] tracking-[0.1em] text-gray-600">DOLBY SYSTEM</span>
+          <span className="hidden text-[7px] tracking-[0.1em] text-gray-600 md:inline">
+            DOLBY SYSTEM
+          </span>
           <span className="text-[13px] font-bold tracking-[0.12em] text-gray-800">◈ PIONEER</span>
-          <span className="text-[7px] tracking-[0.18em] text-gray-600">
+          <span className="hidden text-[7px] tracking-[0.18em] text-gray-600 md:inline">
             STEREO CASSETTE TAPE DECK
           </span>
           <span className="ml-1 text-[15px] font-semibold tracking-[0.05em] text-gray-800">

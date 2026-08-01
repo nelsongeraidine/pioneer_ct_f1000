@@ -12,8 +12,9 @@ export function TrackMarquee({ label }: TrackMarqueeProps) {
 
   return (
     // O teto de largura precisa parar antes da assinatura centralizada no
-    // rodapé, senão o texto corrido passa por cima dela.
-    <div className="w-full max-w-[36%] overflow-hidden">
+    // rodapé, senão o texto corrido passa por cima dela. No celular o rodapé
+    // empilha e o letreiro usa a linha inteira.
+    <div className="w-full overflow-hidden md:max-w-[36%]">
       <div
         className="flex w-max gap-20 whitespace-nowrap text-[13px] tracking-wide text-gray-700"
         style={{ animation: 'track-marquee 14s linear infinite' }}

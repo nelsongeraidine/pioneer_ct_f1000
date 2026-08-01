@@ -1,12 +1,14 @@
 # CLAUDE.md
 
-Data de Atualização: 01-08-2026_Versão 1.06
+Data de Atualização: 01-08-2026_Versão 1.07
 
 ## Visão geral
 
 App web pessoal que reproduz arquivos de áudio (MP3, WAV, FLAC, M4A/AAC,
 OGG) de uma pasta local, com interface skeuomórfica replicando o deck de
 cassete Pioneer CT-F1000. Uso próprio, sem backend, sem múltiplos usuários.
+Desktop mostra o painel inteiro; abaixo do breakpoint `md` o celular recebe
+um recorte (fita, transporte, seleção e os três knobs grandes).
 
 ## Arquitetura em uma página
 
@@ -26,7 +28,9 @@ e `mixGain → splitter → analyserL/R` alimentando os VUs. O `mixGain`
 renormaliza a soma seco + efeitos, senão a saída estoura. PITCH é o
 `playbackRate` do elemento de áudio, não um nó do grafo. File System Access
 API para seleção de pasta (`showDirectoryPicker`) e de arquivos avulsos
-(`showOpenFilePicker`), idb-keyval para persistir o handle da pasta entre
+(`showOpenFilePicker`), com queda para `<input type="file">` onde ela não
+existe (celular, Firefox, Safari) — por isso `Track` expõe um `getFile()` em
+vez do handle cru. idb-keyval para persistir o handle da pasta entre
 sessões, music-metadata para metadata. Sem gerenciador de estado externo; a
 árvore é rasa e props bastam.
 

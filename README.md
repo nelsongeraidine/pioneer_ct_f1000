@@ -54,12 +54,19 @@ gravação, sem função na reprodução nem no aparelho original.
 
 ## Requisitos
 
-**Navegador baseado em Chromium** (Chrome, Edge, Brave, Opera). O app usa a
+**Navegador baseado em Chromium** (Chrome, Edge, Brave, Opera) para a
+experiência completa. O app usa a
 [File System Access API](https://developer.mozilla.org/docs/Web/API/File_System_API)
-para ler a pasta local, e Firefox e Safari não a suportam — nesses o app
-avisa em vez de quebrar.
+para ler a pasta local e lembrá-la entre sessões.
 
-Desktop apenas: não há adaptação para telas de celular.
+Onde a File System Access API não existe — **todos os navegadores de
+celular**, além de Firefox e Safari no desktop — o app cai para um
+`<input type="file">` com seleção múltipla. Funciona, mas sem varredura de
+subpastas e sem lembrar a seleção entre sessões.
+
+**No celular** o painel mostra um recorte: fita, transporte, seleção de
+faixas e os três knobs grandes. VU meters, contador e a fileira de switches
+ficam para o desktop, onde há largura para eles.
 
 ## Rodando
 
@@ -133,7 +140,8 @@ com `preservesPitch` desligado para a afinação acompanhar a velocidade.
 ## Fora de escopo
 
 Sem backend, sem contas, sem sincronização em nuvem. Não grava áudio (a
-tecla REC é decorativa) e não roda em mobile.
+tecla REC é decorativa). No celular funciona, mas com um recorte do painel —
+o aparelho inteiro é uma experiência de desktop.
 
 ## Licença
 

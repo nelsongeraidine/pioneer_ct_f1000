@@ -31,7 +31,7 @@ export function useTrackMetadata(track: Track | null): TrackMetadata {
 
     void (async () => {
       try {
-        const file = await track.fileHandle.getFile()
+        const file = await track.getFile()
         const { common } = await parseBlob(file)
         if (cancelled) return
         setMetadata({

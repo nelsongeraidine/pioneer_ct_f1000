@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { useFolderHandle } from './hooks/useFolderHandle'
 import { useAudioPlayer } from './hooks/useAudioPlayer'
 import { useTrackMetadata } from './hooks/useTrackMetadata'
@@ -9,7 +8,8 @@ import { TrackList } from './components/TrackList'
 const PEAK_THRESHOLD = 0.35
 
 function App() {
-  const { sourceName, tracks, error, pickFolder, pickFiles } = useFolderHandle()
+  const { sourceName, tracks, error, isSupported, pickFolder, pickFiles, loadFiles } =
+    useFolderHandle()
   const player = useAudioPlayer({ tracks })
   const { title, artist, isLoading } = useTrackMetadata(player.currentTrack)
   const levelLeft = useVuMeter(player.analysers?.left ?? null)
@@ -22,20 +22,19 @@ function App() {
     : ''
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#1a1a1a] p-4">
-      {/* Largura do gabinete como custom property, para o Deck não carregar o
-          número mágico sozinho. items-stretch faz a lista acompanhar a altura
-          real do deck — que é maior que o aspect-ratio 2.55/1 sugere, porque
-          o conteúdo do painel não cabe nele e o aspect-ratio cede. */}
-      <div
-        className="flex items-stretch gap-4"
-        style={{ '--deck-width': 'min(1180px, 72vw)' } as CSSProperties}
-      >
+    <div className="flex min-h-screen items-start justify-center bg-[#1a1a1a] p-2 md:items-center md:p-4">
+      {/* No desktop, deck e lista lado a lado, e o items-stretch faz a lista
+          acompanhar a altura real do deck — maior que o aspect-ratio 2.55/1
+          sugere, porque o conteúdo do painel não cabe nele e a proporção
+          cede. No celular os dois empilham. */}
+      <div className="flex w-full flex-col items-stretch gap-4 md:w-auto md:flex-row">
         <Deck
           sourceName={sourceName}
           folderError={error}
           onPickFolder={pickFolder}
           onPickFiles={pickFiles}
+          onLoadFiles={loadFiles}
+          isFileSystemSupported={isSupported}
           trackCount={tracks.length}
           trackLabel={trackLabel}
           isPlaying={player.isPlaying}
