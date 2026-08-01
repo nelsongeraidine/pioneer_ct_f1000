@@ -1,5 +1,4 @@
-import type { Track } from '../types/track.types'
-import { FolderPicker } from './FolderPicker'
+import { SourcePicker } from './SourcePicker'
 import { TapeCompartment } from './TapeCompartment'
 import { TransportButtons } from './TransportButtons'
 import { ToggleSwitch } from './ToggleSwitch'
@@ -25,13 +24,12 @@ function Jack({ label }: { label: string }) {
 }
 
 interface DeckProps {
-  folderName: string | null
+  sourceName: string | null
   folderError: string | null
   onPickFolder: () => void
-  tracks: Track[]
-  onSelectTrack: (index: number) => void
+  onPickFiles: () => void
+  trackCount: number
   trackLabel: string
-  currentTrackPath: string | null
   isPlaying: boolean
   levelLeft: number
   levelRight: number
@@ -40,6 +38,10 @@ interface DeckProps {
   onTogglePower: (on: boolean) => void
   isPaused: boolean
   onTogglePause: (paused: boolean) => void
+  isLoop: boolean
+  onToggleLoop: (on: boolean) => void
+  isRandom: boolean
+  onToggleRandom: (on: boolean) => void
   onRew: () => void
   onFf: () => void
   onSeek: (deltaSeconds: number) => void
@@ -50,6 +52,18 @@ interface DeckProps {
   duration: number
   volume: number
   onVolumeChange: (value: number) => void
+  balance: number
+  onBalanceChange: (value: number) => void
+  enhancer: number
+  onEnhancerChange: (value: number) => void
+  eq: number
+  onEqChange: (value: number) => void
+  pitch: number
+  onPitchChange: (value: number) => void
+  flanger: number
+  onFlangerChange: (value: number) => void
+  chorus: number
+  onChorusChange: (value: number) => void
 }
 
 // Painel principal: layout fiel às duas metades do Pioneer CT-F1000 (PRD,
@@ -57,13 +71,12 @@ interface DeckProps {
 // viewport para não ficar pequeno em telas desktop (sem responsividade
 // mobile, conforme PRD).
 export function Deck({
-  folderName,
+  sourceName,
   folderError,
   onPickFolder,
-  tracks,
-  onSelectTrack,
+  onPickFiles,
+  trackCount,
   trackLabel,
-  currentTrackPath,
   isPlaying,
   levelLeft,
   levelRight,
@@ -72,6 +85,10 @@ export function Deck({
   onTogglePower,
   isPaused,
   onTogglePause,
+  isLoop,
+  onToggleLoop,
+  isRandom,
+  onToggleRandom,
   onRew,
   onFf,
   onSeek,
@@ -82,13 +99,25 @@ export function Deck({
   duration,
   volume,
   onVolumeChange,
+  balance,
+  onBalanceChange,
+  enhancer,
+  onEnhancerChange,
+  eq,
+  onEqChange,
+  pitch,
+  onPitchChange,
+  flanger,
+  onFlangerChange,
+  chorus,
+  onChorusChange,
 }: DeckProps) {
   const controlsDisabled = !isPoweredOn
 
   return (
     <div
-      className="mx-auto drop-shadow-[0_25px_35px_rgba(0,0,0,0.7)]"
-      style={{ width: 'min(1500px, 94vw)' }}
+      className="drop-shadow-[0_25px_35px_rgba(0,0,0,0.7)]"
+      style={{ width: 'var(--deck-width)' }}
     >
       {/* TAMPA SUPERIOR — superfície de cima do gabinete vista em fuga,
           terminando no chanfro claro que marca a aresta frontal */}
@@ -123,7 +152,7 @@ export function Deck({
             embaixo, como na foto real do deck */}
         <div className="flex flex-[0.92] gap-3">
           <div className="flex flex-col justify-between py-1">
-            <Knob label="PITCH" size={40} />
+            <Knob label="PITCH" size={40} value={pitch} onChange={onPitchChange} />
             <ToggleSwitch label="POWER" checked={isPoweredOn} onChange={onTogglePower} size="lg" />
           </div>
 
@@ -144,11 +173,12 @@ export function Deck({
               onPlay={onPlay}
             />
 
-            <FolderPicker
-              folderName={folderName}
-              trackCount={tracks.length}
+            <SourcePicker
+              sourceName={sourceName}
+              trackCount={trackCount}
               error={folderError}
-              onPick={onPickFolder}
+              onPickFolder={onPickFolder}
+              onPickFiles={onPickFiles}
               disabled={controlsDisabled}
             />
           </div>
@@ -181,8 +211,14 @@ export function Deck({
               disabled={controlsDisabled}
             />
             <div className="flex flex-1 justify-center gap-8">
-              <Knob label="ENHANCER" size={92} scale />
-              <Knob label="BALANCE" size={92} scale />
+              <Knob
+                label="ENHANCER"
+                size={92}
+                scale
+                value={enhancer}
+                onChange={onEnhancerChange}
+              />
+              <Knob label="BALANCE" size={92} scale value={balance} onChange={onBalanceChange} />
               <Knob label="VOLUME" size={92} scale value={volume} onChange={onVolumeChange} />
             </div>
             <div className="flex flex-col gap-2">
@@ -200,40 +236,19 @@ export function Deck({
               checked={isPaused}
               onChange={onTogglePause}
             />
-            <ToggleSwitch label="LOOP" size="lg" />
-            <ToggleSwitch label="RAND" size="lg" />
+            <ToggleSwitch label="LOOP" size="lg" checked={isLoop} onChange={onToggleLoop} />
+            <ToggleSwitch label="RAND" size="lg" checked={isRandom} onChange={onToggleRandom} />
             <ThreeWaySwitch label="MENU" positions={['MAIN', 'OFF', 'PREF']} />
             <ThreeWaySwitch label="TAPE" positions={['Fe-Cr', 'STD', 'CrO2']} />
             <ThreeWaySwitch label="BIAS" positions={['70', '120', '70']} />
-            <Knob label="EQ" size={38} />
-            <Knob label="FLANGER" size={38} />
-            <Knob label="CHORUS" size={38} />
+            <Knob label="EQ" size={38} value={eq} onChange={onEqChange} />
+            <Knob label="FLANGER" size={38} value={flanger} onChange={onFlangerChange} />
+            <Knob label="CHORUS" size={38} value={chorus} onChange={onChorusChange} />
             <ToggleSwitch label="MONITOR" size="lg" />
             <Jack label="PHONES" />
           </div>
         </div>
       </div>
-
-      {tracks.length > 0 && (
-        <ul className="flex max-h-16 flex-wrap items-start gap-1.5 overflow-y-auto">
-          {tracks.map((track, index) => (
-            <li key={track.path}>
-              <button
-                type="button"
-                disabled={controlsDisabled}
-                onClick={() => onSelectTrack(index)}
-                className={`max-w-[260px] truncate rounded-[2px] border px-1.5 py-0.5 text-[10px] disabled:opacity-40 ${
-                  currentTrackPath === track.path
-                    ? 'border-gray-600 bg-gray-700 text-gray-100'
-                    : 'border-gray-500 bg-gray-200/70 text-gray-800 hover:bg-gray-100'
-                }`}
-              >
-                {track.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
 
       <div className="relative flex items-center justify-between border-t border-gray-500 pt-2 text-[10px] text-gray-700">
         <TrackMarquee label={trackLabel} />

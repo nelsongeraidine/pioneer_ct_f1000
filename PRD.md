@@ -1,6 +1,6 @@
 # PRD: Player de áudio estilo Pioneer CT-F1000
 
-Data de Atualização: 31-07-2026_Versão 1.09
+Data de Atualização: 01-08-2026_Versão 1.16
 
 ## Visão geral
 
@@ -31,18 +31,47 @@ Pioneer CT-F1000, deck de cassete stereo dos anos 80, acabamento em alumínio es
 
 ## Requisitos funcionais
 
-### Seleção de pasta
+### Seleção de faixas
 
-- Botão próprio e visível no painel (posição discreta, ex: perto do compartimento de fita) que abre o seletor nativo de diretório do sistema operacional ao ser clicado
-- Ao selecionar, o app varre a pasta e suas subpastas (recursivo) em busca de
-  arquivos de áudio suportados (`.mp3`, `.wav`, `.flac`, `.m4a`, `.aac`,
-  `.ogg`) e monta a lista de faixas
-- Nome da pasta selecionada fica visível ao lado do botão, junto com a
-  contagem de faixas encontradas (ou aviso de que nenhuma foi encontrada),
-  para confirmar que a varredura funcionou
-- As faixas encontradas aparecem como uma lista clicável no rodapé do
-  painel; clicar carrega a faixa, e a que está tocando fica destacada
-- A pasta escolhida é lembrada entre sessões, sem precisar ser selecionada novamente a cada abertura do app
+Duas origens possíveis, com botões próprios e visíveis no painel (posição
+discreta, perto do compartimento de fita). Existem as duas porque os diálogos
+nativos do sistema servem a propósitos diferentes: o de diretório nunca lista
+arquivos, e o de arquivo não entra em subpastas.
+
+**Selecionar pasta** — abre o seletor nativo de diretório:
+
+- Varre a pasta e suas subpastas (recursivo) em busca de arquivos de áudio
+  suportados (`.mp3`, `.wav`, `.flac`, `.m4a`, `.aac`, `.ogg`) e monta a
+  lista de faixas
+- A pasta escolhida é lembrada entre sessões, sem precisar ser selecionada
+  novamente a cada abertura do app
+
+**Selecionar música** — abre o seletor nativo de arquivo, filtrado nos
+formatos suportados:
+
+- O diálogo lista as músicas da pasta navegada, permitindo escolher uma faixa
+  específica ou várias de uma vez (seleção múltipla)
+- As faixas escolhidas substituem a lista atual; não há varredura de
+  subpastas nesse modo
+- A seleção não é lembrada entre sessões: guardar handles de arquivos avulsos
+  não compensa, já que a permissão teria de ser reconcedida do mesmo jeito
+
+Comum às duas origens:
+
+- A origem selecionada fica visível ao lado dos botões (nome da pasta ou
+  "Seleção avulsa"), junto com a contagem de faixas encontradas (ou aviso de
+  que nenhuma foi encontrada), para confirmar que a leitura funcionou
+- As faixas aparecem numa coluna vertical à direita do deck, sempre visível e
+  da mesma altura do painel. A lista mostra no máximo 16 faixas por vez; as
+  demais ficam na rolagem interna da coluna, para que a página em si nunca
+  role. Clicar numa faixa a carrega, e a que está tocando fica destacada
+- Cada faixa ocupa uma linha de altura fixa, com o nome cortado quando não
+  cabe (nome completo no tooltip), para que o teto de 16 seja previsível
+- A coluna tem um campo de busca no topo que filtra as faixas pelo nome do
+  arquivo conforme se digita, e mostra a contagem de faixas (filtradas /
+  total). Sem ele, achar uma música entre centenas dependeria de rolagem
+- Ao trocar de origem, a primeira faixa da lista nova fica carregada sem
+  tocar, para o display mostrar de cara o que o PLAY vai reproduzir
 
 ### Transporte e reprodução
 
@@ -69,6 +98,11 @@ Pioneer CT-F1000, deck de cassete stereo dos anos 80, acabamento em alumínio es
   Apertar PLAY solta o PAUSE
 - Contador MEMORY STOP/PLAY exibe o tempo decorrido da faixa em quatro
   dígitos no formato MMSS (ex: 3:42 = `0342`), saturando em `9959`
+- LOOP é um switch funcional: ao terminar, a faixa recomeça em vez de passar
+  para a próxima
+- RAND é um switch funcional: a próxima faixa passa a ser sorteada, tanto no
+  fim da faixa quanto no FF. O sorteio exclui a faixa atual, para não parecer
+  travamento. Com LOOP e RAND ligados juntos, LOOP tem precedência
 
 ### Energia (POWER)
 
@@ -77,18 +111,46 @@ Pioneer CT-F1000, deck de cassete stereo dos anos 80, acabamento em alumínio es
 - Ao religar: reativa os controles e a luz ON TOP, mas não retoma a reprodução sozinho, o usuário precisa apertar PLAY novamente
 - Estado do POWER não é persistido entre sessões, o app sempre abre ligado
 
+### Controles de áudio além do transporte
+
+- VOLUME controla o ganho real do áudio
+- BALANCE controla o pan estéreo real (`StereoPannerNode`): centro
+  equilibrado, extremos jogando o som para um canal. Como os analisadores dos
+  VU meters ficam depois do panner, os ponteiros refletem a mudança, um
+  subindo enquanto o outro cai
+- ENHANCER controla um realce de agudos real (`BiquadFilterNode` do tipo
+  `highshelf` em 3.5 kHz): centro neutro, para um lado realça e para o outro
+  abafa, até 12 dB
+- PITCH varia a velocidade de reprodução em ±6% (o alcance dos decks da
+  época), com a afinação subindo e descendo junto, como na fita real. Exige
+  desligar o `preservesPitch` do elemento de áudio, que por padrão corrige a
+  afinação. O contador MEMORY e a barra de progresso seguem marcando o tempo
+  da gravação, não o de relógio — mesma "mentira" do contador do deck real
+- EQ é o par grave do ENHANCER (`BiquadFilterNode` do tipo `lowshelf` em
+  120 Hz), na mesma escala centrada de ±12 dB
+- FLANGER e CHORUS são efeitos reais, cada um um atraso modulado por um
+  oscilador, misturado em paralelo ao som seco: flanger com atraso curto
+  (3 ms) e realimentação, chorus com atraso longo (25 ms) e sem
+  realimentação. O knob é dosagem, não corte/reforço — abre no mínimo, com o
+  efeito desligado
+- A saída é renormalizada pelo total de sinais somados, senão ligar os
+  efeitos aumentaria o volume e estouraria o pico
+
 ### Controles decorativos
 
-PITCH CONTROL, ENHANCER, BALANCE, DSP MANAGER (EQ/FLANGER/CHORUS), MENU, TAPE, BIAS, RAND, LOOP, MONITOR, MIC, PHONES: fazem parte do visual e respondem à interação (clique, arraste) como um controle físico responderia, sem necessidade de lógica de áudio real.
+MENU, TAPE, BIAS, MONITOR, MIC, PHONES: fazem parte do visual e respondem à interação (clique, arraste) como um controle físico responderia, sem necessidade de lógica de áudio real.
+
+TAPE e BIAS ficam decorativos por decisão explícita: são controles de
+gravação (tipo de fita e polarização), sem função na reprodução nem no deck
+real. MENU não tem original a imitar — apareceu na foto de referência,
+provavelmente de um aparelho modificado.
 
 Luzes indicadoras: REC nunca acende (não há função de gravação), ON TOP reflete o estado real do POWER, PEAK acende quando o volume do áudio ultrapassa um limiar definido.
-
-Melhoria opcional, não obrigatória: BALANCE controlando o pan estéreo real via Web Audio API.
 
 ## Requisitos técnicos
 
 - React 18, Vite, TypeScript, Tailwind CSS
-- File System Access API (`showDirectoryPicker`) para seleção de pasta, com aviso claro caso o navegador não suporte (Firefox e Safari não suportam)
+- File System Access API para seleção de faixas — `showDirectoryPicker` para a pasta e `showOpenFilePicker` para arquivos avulsos —, com aviso claro caso o navegador não suporte (Firefox e Safari não suportam)
 - Persistência do handle de diretório via IndexedDB (idb-keyval)
 - Web Audio API para reprodução, análise de amplitude (VU meters) e, opcionalmente, pan estéreo
 - music-metadata para leitura de metadata (ID3, Vorbis Comment, etc. conforme

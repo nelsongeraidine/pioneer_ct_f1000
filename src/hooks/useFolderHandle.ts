@@ -32,14 +32,14 @@ function isFileSystemAccessSupported(): boolean {
 }
 
 export function useFolderHandle() {
-  const [folderName, setFolderName] = useState<string | null>(null)
+  const [sourceName, setSourceName] = useState<string | null>(null)
   const [tracks, setTracks] = useState<Track[]>([])
   const [error, setError] = useState<string | null>(null)
   const isSupported = isFileSystemAccessSupported()
 
   const loadFromHandle = useCallback(async (dirHandle: FileSystemDirectoryHandle) => {
     const foundTracks = await scanFolder(dirHandle)
-    setFolderName(dirHandle.name)
+    setSourceName(dirHandle.name)
     setTracks(foundTracks)
     setError(null)
   }, [])
@@ -76,5 +76,37 @@ export function useFolderHandle() {
     }
   }, [isSupported, loadFromHandle])
 
-  return { folderName, tracks, error, isSupported, pickFolder }
+  // O seletor de pasta do sistema lista apenas subpastas, nunca arquivos: para
+  // escolher uma faixa específica é preciso o diálogo de abrir arquivo, que
+  // mostra as músicas e aceita seleção múltipla (Ctrl+clique / Ctrl+A).
+  // A seleção não é persistida no IndexedDB — guardar centenas de handles
+  // avulsos custa caro e a permissão teria de ser reconcedida do mesmo jeito.
+  const pickFiles = useCallback(async () => {
+    if (!isSupported) {
+      setError('Este navegador não suporta seleção de arquivos (use Chrome, Edge ou Brave).')
+      return
+    }
+    try {
+      const fileHandles = await window.showOpenFilePicker({
+        multiple: true,
+        types: [{ description: 'Áudio', accept: { 'audio/*': SUPPORTED_EXTENSIONS } }],
+      })
+      // Sem pasta raiz, o nome do arquivo é a própria chave: uma seleção
+      // múltipla vem sempre de um único diretório, então não há colisão.
+      const pickedTracks: Track[] = fileHandles.map((fileHandle) => ({
+        name: fileHandle.name,
+        path: fileHandle.name,
+        fileHandle,
+      }))
+      setSourceName('Seleção avulsa')
+      setTracks(pickedTracks)
+      setError(null)
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      console.error('[pickFiles] falha ao ler os arquivos:', err)
+      setError(`Falha ao ler os arquivos: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }, [isSupported])
+
+  return { sourceName, tracks, error, isSupported, pickFolder, pickFiles }
 }

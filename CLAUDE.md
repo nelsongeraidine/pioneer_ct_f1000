@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Data de Atualização: 31-07-2026_Versão 1.03
+Data de Atualização: 01-08-2026_Versão 1.06
 
 ## Visão geral
 
@@ -12,17 +12,23 @@ cassete Pioneer CT-F1000. Uso próprio, sem backend, sem múltiplos usuários.
 
 React 19 + Vite + TypeScript + Tailwind v4 (plugin do Vite, sem
 `tailwind.config`). `App.tsx` é o único ponto com estado: liga os hooks e
-passa tudo por props para `Deck`, que monta o painel. Componentes de
+passa tudo por props para `Deck`, que monta o painel, e para `TrackList`,
+a coluna de faixas ao lado (que guarda só o texto da busca, estado de UI). Componentes de
 apresentação em `src/components`, todos sem estado de áudio: `Deck`,
 `TapeCompartment`, `TransportButtons`, `VuMeter`, `Knob`, `ToggleSwitch`,
 `ThreeWaySwitch`, `IndicatorLight`, `MemoryCounter`, `TrackDisplay`,
-`TrackMarquee`, `FolderPicker`. Lógica isolada em hooks
+`TrackMarquee`, `SourcePicker`, `TrackList`. Lógica isolada em hooks
 (`useAudioPlayer`, `useVuMeter`, `useFolderHandle`, `useTrackMetadata`),
-nunca dentro de componentes visuais. Web Audio API para reprodução e VU
-meters (grafo: source → gain → destination, e gain → splitter →
-analyserL/R), File System Access API para seleção de pasta, idb-keyval
-para persistir o handle entre sessões, music-metadata para metadata. Sem
-gerenciador de estado externo; a árvore é rasa e props bastam.
+nunca dentro de componentes visuais. Web Audio API para reprodução, efeitos
+e VU meters; grafo: `source → gain → eq → enhancer → panner → mixGain →
+destination`, com flanger e chorus em paralelo entre o enhancer e o panner,
+e `mixGain → splitter → analyserL/R` alimentando os VUs. O `mixGain`
+renormaliza a soma seco + efeitos, senão a saída estoura. PITCH é o
+`playbackRate` do elemento de áudio, não um nó do grafo. File System Access
+API para seleção de pasta (`showDirectoryPicker`) e de arquivos avulsos
+(`showOpenFilePicker`), idb-keyval para persistir o handle da pasta entre
+sessões, music-metadata para metadata. Sem gerenciador de estado externo; a
+árvore é rasa e props bastam.
 
 ## Escopo do projeto
 
@@ -66,7 +72,7 @@ npm run lint                      # oxlint
 ```
 
 Requer navegador baseado em Chromium (Chrome, Edge, Brave) para a seleção de
-pasta funcionar (`showDirectoryPicker`).
+pasta e de arquivos funcionar (`showDirectoryPicker` e `showOpenFilePicker`).
 
 Ao testar, atenção: dev (5173) e preview (4173) são origens diferentes, e o
 handle da pasta fica no IndexedDB por origem — a pasta lembrada em uma não
