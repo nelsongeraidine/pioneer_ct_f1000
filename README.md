@@ -93,13 +93,13 @@ Ao abrir, há duas formas de carregar faixas:
 
 ## Stack
 
-| | |
-|---|---|
-| UI | React 19 + TypeScript + Vite |
-| Estilo | Tailwind CSS v4 (plugin do Vite) + CSS inline para os controles |
-| Áudio | Web Audio API (`GainNode`, `BiquadFilterNode`, `StereoPannerNode`, `DelayNode`, `AnalyserNode`) |
-| Arquivos | File System Access API + `idb-keyval` para persistir o handle |
-| Metadata | `music-metadata` |
+|          |                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------- |
+| UI       | React 19 + TypeScript + Vite                                                                              |
+| Estilo   | Tailwind CSS v4 (plugin do Vite) + CSS inline para os controles                                           |
+| Áudio   | Web Audio API (`GainNode`, `BiquadFilterNode`, `StereoPannerNode`, `DelayNode`, `AnalyserNode`) |
+| Arquivos | File System Access API +`idb-keyval` para persistir o handle                                            |
+| Metadata | `music-metadata`                                                                                        |
 
 ## Estrutura
 
@@ -147,7 +147,5 @@ o aparelho inteiro é uma experiência de desktop.
 
 Uso pessoal. Pioneer e CT-F1000 são marcas da Pioneer Corporation; este é um
 projeto independente, feito por admiração ao design do aparelho original.
-
----
 
 by Nelson Geraidine
