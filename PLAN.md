@@ -1,6 +1,6 @@
 # PLAN.md
 
-Data de Atualização: 01-08-2026_Versão 1.23
+Data de Atualização: 01-08-2026_Versão 1.24
 
 Plano de implementação do player MP3 estilo Pioneer CT-F1000. Referência de
 requisitos: @PRD.md. Referência de regras e arquitetura: @CLAUDE.md.
@@ -67,11 +67,15 @@ para validar, com uma pasta contendo **duas ou mais faixas**:
 7. Switches de 3 posições (MENU/TAPE/BIAS)
 
 Repositório Git criado em 01-08-2026:
-https://github.com/nelsongeraidine/pioneer_ct_f1000. Deploy no Vercel
-continua dependendo de aprovação separada.
+https://github.com/nelsongeraidine/pioneer_ct_f1000.
+
+Deploy feito em 01-08-2026: https://pioneer-ct-f1000.vercel.app. O projeto
+foi importado na Vercel a partir do repositório, então todo push na `main`
+republica sozinho — não há etapa manual de deploy.
 
 ## Histórico de atualizações
 
+- 01-08-2026_Versão 1.24: Deploy em produção na Vercel (https://pioneer-ct-f1000.vercel.app), importado a partir do repositório, com republicação automática a cada push na `main`. Conferido no ar: layout idêntico ao local e nenhum erro de console (os dois avisos de AudioContext são a política de autoplay do Chrome, já tratada pelo `resume()` no play).
 - 01-08-2026_Versão 1.23: CLAUDE.md e README sincronizados com o dia: grafo de áudio atualizado (eq, enhancer, panner, flanger, chorus e o mixGain de renormalização), PITCH documentado como `playbackRate` fora do grafo, duas origens de faixas, TrackList e SourcePicker na estrutura. Removida do README a menção de que não havia equalizador funcional, que deixou de ser verdade. Tudo aprovado pelo usuário e subido para o GitHub.
 - 01-08-2026_Versão 1.22: PITCH deixou de ser decorativo: varia `playbackRate` em ±6%, com `preservesPitch = false` para a afinação acompanhar a velocidade como na fita. Verificado no navegador que trocar o `src` zera o `playbackRate` (mas mantém o `preservesPitch`), então a taxa é reaplicada a cada faixa carregada — sem isso o PITCH se perderia ao trocar de música, com o knob ainda fora do centro.
 - 01-08-2026_Versão 1.21: LOOP e RAND deixaram de ser decorativos. O handler de fim de faixa saiu do `nextRef` para um `endedRef` próprio, onde LOOP tem precedência sobre RAND. Sorteio exclui a faixa atual, validado com 200 mil tiragens por posição (distribuição uniforme, nunca repete a atual, bordas corretas). TAPE, BIAS e MENU seguem decorativos por decisão do usuário: são controles de gravação ou sem original a imitar, e forçar função neles seria enfeite disfarçado de recurso.

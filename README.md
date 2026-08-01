@@ -1,5 +1,7 @@
 # Pioneer CT-F1000 — Player de áudio skeuomórfico
 
+No ar em **https://pioneer-ct-f1000.vercel.app** (Chrome, Edge ou Brave).
+
 Um player de música local que não é um player genérico com casca vintage: é
 uma réplica do painel do **Pioneer CT-F1000**, o deck de cassete stereo da
 Pioneer de 1977, desenhado inteiro em CSS e SVG — sem uma única imagem.
